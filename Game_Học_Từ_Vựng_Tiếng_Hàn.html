@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>KOR Buddy - Học Tiếng Hàn</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    button:disabled { cursor: not-allowed; }
+
+    :root {
+      color-scheme: light;
+      --mint: #A8E6CF;
+      --skysoft: #A7D8FF;
+      --peach: #FFD3B6;
+      --banana: #FFF2A6;
+      --berry: #FFAAA5;
+      --ink: #253044;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --emerald-300: #6ee7b7;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-bg: #eef9f4;
+      --rose-200: #fecdd3;
+      --rose-300: #fda4af;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --amber-700: #b45309;
+      --orange-400: #fb923c;
+      --orange-500: #f97316;
+      --sky-500: #0ea5e9;
+      --shadow-soft: 0 18px 40px rgba(64, 84, 116, 0.14);
+      --shadow-button: 0 7px 0 rgba(51, 65, 85, 0.16);
+    }
+
+    body {
+      min-height: 100dvh; /* Sử dụng dvh thay vì vh cho mobile browser */
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(168, 230, 207, .34), rgba(167, 216, 255, .28)),
+        #fbfcff;
+      /* Xử lý mượt khi cuộn trên iOS */
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ===== LAYOUT ===== */
+    .main {
+      max-width: 28rem;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      /* Padding cho tai thỏ/dynamic island và nút home trên iPhone */
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .xp-wrap { flex: 1; min-width: 0; }
+    .xp-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      color: var(--slate-500);
+    }
+    .xp-track {
+      margin-top: 8px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .xp-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(to right, var(--mint), var(--banana), var(--peach));
+      transition: width 0.5s ease;
+    }
+
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--orange-500);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* ===== LESSON CARD (TOP) ===== */
+    .lesson-card {
+      flex-shrink: 0;
+      margin-top: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 4px solid #fff;
+      border-radius: 32px;
+      background: linear-gradient(135deg, #ffffff, #f4fbff);
+      box-shadow: var(--shadow-soft);
+    }
+    .lesson-brand {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-500);
+      margin: 0;
+    }
+    .lesson-prompt {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .mascot-wrap {
+      padding: 12px;
+      border-radius: 26px;
+      background: var(--banana);
+      box-shadow: var(--shadow-button);
+      animation: floaty 3s ease-in-out infinite;
+    }
+    .mascot {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: #fff;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    /* ===== GAME PANEL ===== */
+    .panel {
+      margin-top: 20px;
+      padding: 16px;
+      flex: 1; /* Chiếm hết phần không gian còn lại để đẩy nav xuống dưới */
+      display: flex;
+      flex-direction: column;
+      border: 4px solid #fff;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-soft);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .combo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--emerald-bg);
+      color: var(--emerald-600);
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .lesson-select {
+      min-width: 0;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 16px;
+      background: #fff7d4;
+      color: var(--amber-700);
+      font-size: 14px;
+      font-weight: 900;
+      outline: none;
+    }
+    .progress {
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: #fff7d4;
+      color: var(--amber-700);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* ===== VOCAB CARD ===== */
+    .vocab-card {
+      margin-top: 16px;
+      flex: 1; /* Thẻ từ vựng chiếm không gian lớn nhất có thể */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(167, 216, 255, 0.6), rgba(168, 230, 207, 0.55));
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .card-label {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      color: var(--slate-500);
+    }
+    .term {
+      font-size: 64px; /* Chữ to và nổi bật hơn vì đã bỏ phiên âm */
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    /* ===== ANSWERS ===== */
+    .answers {
+      margin-top: 20px;
+      display: grid;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .answer-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      padding: 12px 16px;
+      border: 4px solid var(--slate-100);
+      border-radius: 20px;
+      background: #fff;
+      text-align: left;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .answer-card:hover:not(:disabled) { transform: translateY(-2px); }
+    .answer-card:active:not(:disabled) { transform: scale(0.98); }
+    .answer-card .marker {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid var(--slate-300);
+      flex-shrink: 0;
+      position: relative;
+      transition: all .18s ease;
+    }
+    /* Correct state */
+    .answer-card.correct {
+      border-color: var(--emerald-300);
+      background: var(--emerald-bg);
+    }
+    .answer-card.correct .marker {
+      border-color: var(--emerald-500);
+      background: var(--emerald-500);
+    }
+    .answer-card.correct .marker::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 5px;
+      height: 9px;
+      border: solid #fff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+    /* Wrong state */
+    .answer-card.wrong {
+      border-color: var(--rose-300);
+      background: var(--rose-50);
+    }
+    .answer-card.wrong .marker {
+      border-color: var(--rose-500);
+      background: var(--rose-500);
+    }
+    .answer-card.wrong .marker::before,
+    .answer-card.wrong .marker::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 2.5px;
+      background: #fff;
+      border-radius: 2px;
+    }
+    .answer-card.wrong .marker::before { transform: translate(-50%, -50%) rotate(45deg); }
+    .answer-card.wrong .marker::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+
+    /* ===== FEEDBACK BOX ===== */
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 4px solid transparent;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 900;
+      display: none;
+      flex-shrink: 0;
+    }
+    .feedback.show { display: block; animation: pop 0.34s cubic-bezier(.2,1.4,.4,1); }
+    .feedback.correct {
+      border-color: var(--emerald-300);
+      background: var(--emerald-bg);
+      color: var(--emerald-600);
+    }
+    .feedback.wrong {
+      border-color: var(--rose-300);
+      background: var(--rose-50);
+      color: var(--rose-600);
+    }
+    .feedback-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .feedback-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      margin-top: 1px;
+    }
+    .feedback.correct .feedback-icon { background: var(--emerald-500); }
+    .feedback.wrong   .feedback-icon { background: var(--rose-500); }
+    /* Check mark for correct */
+    .feedback.correct .feedback-icon::after {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 5px;
+      width: 7px;
+      height: 13px;
+      border: solid #fff;
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg);
+    }
+    /* X mark for wrong */
+    .feedback.wrong .feedback-icon::before,
+    .feedback.wrong .feedback-icon::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 3px;
+      background: #fff;
+      border-radius: 2px;
+    }
+    .feedback.wrong .feedback-icon::before { transform: translate(-50%, -50%) rotate(45deg); }
+    .feedback.wrong .feedback-icon::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+    .feedback-title { font-size: 18px; margin: 0; }
+    .feedback-detail { margin: 4px 0 0; font-size: 14px; font-weight: 800; color: var(--slate-600); }
+
+    /* ===== BOTTOM NAV ===== */
+    .nav {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: var(--slate-400);
+      font-size: 20px;
+    }
+    .nav-btn.active {
+      background: var(--emerald-bg);
+      color: var(--emerald-500);
+    }
+
+    /* ===== REWARD POPUP ===== */
+    .reward-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(37, 48, 68, .36);
+      backdrop-filter: blur(10px);
+      display: none;
+    }
+    .reward-backdrop.show { display: flex; }
+    .reward-card {
+      position: relative;
+      width: 100%;
+      max-width: 24rem;
+      padding: 24px;
+      text-align: center;
+      border: 4px solid #fff;
+      border-radius: 32px;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+      animation: pop 0.34s cubic-bezier(.2,1.4,.4,1);
+    }
+    .trophy {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 32px;
+      background: var(--banana);
+      font-size: 48px;
+      box-shadow: var(--shadow-button);
+    }
+    .reward-title {
+      margin: 20px 0 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+    .reward-message {
+      margin: 8px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+    .reward-stats {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      padding: 16px 10px;
+      border-radius: 24px;
+    }
+    .stat-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--slate-500);
+      margin: 0;
+    }
+    .stat-value {
+      margin: 4px 0 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .stat.score  { background: #eef5ff; }
+    .stat.score .stat-value  { color: var(--sky-500); }
+    .stat.xp     { background: var(--emerald-bg); }
+    .stat.xp .stat-value     { color: var(--emerald-500); }
+    .stat.streak { background: #fff7d4; }
+    .stat.streak .stat-value { color: var(--orange-500); }
+    .restart-btn {
+      margin-top: 24px;
+      width: 100%;
+      height: 56px;
+      border-radius: 24px;
+      background: var(--berry);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: var(--shadow-button);
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .restart-btn:active {
+      transform: translateY(5px) scale(.985);
+      box-shadow: var(--shadow-button-active);
+    }
+
+    /* ===== CONFETTI ===== */
+    .confetti {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .confetti span {
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      border-radius: 4px;
+      animation: fall 1.2s ease-in forwards;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fall {
+      from { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+      to   { transform: translateY(210px) rotate(250deg); opacity: 0; }
+    }
+    @keyframes pop {
+      0%   { transform: scale(.88); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25%      { transform: rotate(-3deg); }
+      75%      { transform: rotate(3deg); }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .animate-pop    { animation: pop 0.34s cubic-bezier(.2, 1.4, .4, 1); }
+    .animate-wiggle { animation: wiggle 0.5s ease-in-out; }
+
+    /* ===== SIMPLE ICONS ===== */
+    .icon { display: inline-block; }
+    .icon-chevron-left {
+      width: 12px; height: 12px;
+      border-left: 3px solid currentColor;
+      border-bottom: 3px solid currentColor;
+      transform: rotate(45deg);
+      border-radius: 1px;
+    }
+    .icon-flame {
+      width: 18px; height: 18px;
+      background: currentColor;
+      clip-path: polygon(50% 0%, 75% 30%, 100% 60%, 85% 100%, 15% 100%, 0% 60%, 25% 30%);
+    }
+    .icon-spark {
+      width: 14px; height: 14px;
+      background: currentColor;
+      clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    }
+  </style>
+</head>
+<body>
+  <main class="main">
+    <header class="header">
+      <button class="back-btn" aria-label="Quay lại">
+        <span class="icon icon-chevron-left"></span>
+      </button>
+      <div class="xp-wrap">
+        <div class="xp-row">
+          <span id="lessonLabel">Bài 1</span>
+          <span id="xpText">0 / 280 XP</span>
+        </div>
+        <div class="xp-track">
+          <div id="xpBar" class="xp-bar"></div>
+        </div>
+      </div>
+      <div class="streak" aria-label="Streak">
+        <span class="icon icon-flame"></span>
+        <span id="streakText">1</span>
+      </div>
+    </header>
+
+    <section class="lesson-card">
+      <div>
+        <p id="lessonBrand" class="lesson-brand">KOR Buddy</p>
+        <h1 id="lessonPrompt" class="lesson-prompt">Chọn nghĩa đúng</h1>
+      </div>
+      <div class="mascot-wrap" aria-hidden="true">
+        <div id="lessonMascot" class="mascot">한</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="top-row">
+        <div class="combo">
+          <span class="icon icon-spark"></span>
+          <span id="comboText">Combo x1</span>
+        </div>
+        <select id="lessonSelect" class="lesson-select" aria-label="Chọn bài học"></select>
+        <div class="progress">
+          <span id="progressText">1 / 10</span>
+        </div>
+      </div>
+
+      <article id="vocabCard" class="vocab-card">
+        <p id="cardLabel" class="card-label">Từ mới</p>
+        <div id="term" class="term">단어</div>
+      </article>
+
+      <div id="answers" class="answers"></div>
+      <div id="feedbackBox" class="feedback" aria-live="polite"></div>
+    </section>
+
+    <nav class="nav" aria-label="Game navigation">
+      <button class="nav-btn active" aria-label="Học">📖</button>
+      <button class="nav-btn" aria-label="Luyện tập">🏋️</button>
+      <button class="nav-btn" aria-label="Cúp">🏆</button>
+      <button class="nav-btn" aria-label="Hồ sơ">👤</button>
+    </nav>
+  </main>
+
+  <div id="rewardPopup" class="reward-backdrop">
+    <div class="confetti" aria-hidden="true"></div>
+    <section class="reward-card">
+      <div class="trophy">🏆</div>
+      <h2 id="rewardTitle" class="reward-title">Tuyệt vời!</h2>
+      <p id="rewardMessage" class="reward-message">Bạn đã hoàn thành bài học và nhận thêm XP.</p>
+      <div class="reward-stats">
+        <div class="stat score">
+          <p class="stat-label">Điểm</p>
+          <p id="finalScore" class="stat-value">0/10</p>
+        </div>
+        <div class="stat xp">
+          <p class="stat-label">XP</p>
+          <p id="rewardXp" class="stat-value">+80</p>
+        </div>
+        <div class="stat streak">
+          <p class="stat-label">Streak</p>
+          <p id="rewardStreak" class="stat-value">+1</p>
+        </div>
+      </div>
+      <button id="restartBtn" class="restart-btn">Chơi lại</button>
+    </section>
+  </div>
+
+  <script>
+    /* ===== LESSON DATA & LOGIC ===== */
+    const KOR_LESSON_MANIFEST = [
+      { id: 'lesson-1', label: 'Bài 1: Động từ 1' },
+      { id: 'lesson-2', label: 'Bài 2: Động từ 2' },
+      { id: 'lesson-3', label: 'Bài 3: Động từ 3' },
+      { id: 'lesson-4', label: 'Bài 4: Tính từ 1' },
+      { id: 'lesson-5', label: 'Bài 5: Tính từ 2' }
+    ];
+
+    const KOR_LESSONS = {
+      'lesson-1': {
+        id: 'lesson-1',
+        label: 'Bài 1: Động từ 1',
+        title: 'Từ vựng Tiếng Hàn',
+        brand: 'KOR Buddy',
+        prompt: 'Chọn nghĩa đúng',
+        mascot: '가',
+        cardLabel: 'Từ mới',
+        questionCount: 10,
+        initialProgress: { xp: 0, maxXp: 280, streak: 1 },
+        rewards: {
+          correctXp: 20,
+          completionXp: 80,
+          streakBonus: 1,
+          title: 'Tuyệt vời!',
+          message: 'Bạn đã hoàn thành Bài 1 và nhận thêm XP.'
+        },
+        vocabulary: [
+          { term: '먹다', meaning: 'Ăn' },
+          { term: '마시다', meaning: 'Uống' },
+          { term: '사다', meaning: 'Mua' },
+          { term: '팔다', meaning: 'Bán' },
+          { term: '보관하다', meaning: 'Bảo quản' },
+          { term: '말하다', meaning: 'Nói' },
+          { term: '동의하다', meaning: 'Đồng ý' },
+          { term: '반대하다', meaning: 'Phản đối' },
+          { term: '잡다', meaning: 'Bắt, nắm' },
+          { term: '알다', meaning: 'Biết' }
+        ]
+      },
+      'lesson-2': {
+        id: 'lesson-2',
+        label: 'Bài 2: Động từ 2',
+        title: 'Từ vựng Tiếng Hàn',
+        brand: 'KOR Buddy',
+        prompt: 'Chọn nghĩa đúng',
+        mascot: '나',
+        cardLabel: 'Từ mới',
+        questionCount: 10,
+        initialProgress: { xp: 0, maxXp: 280, streak: 1 },
+        rewards: {
+          correctXp: 20,
+          completionXp: 80,
+          streakBonus: 1,
+          title: 'Đỉnh quá!',
+          message: 'Bạn đã hoàn thành Bài 2 và nhận thêm XP.'
+        },
+        vocabulary: [
+          { term: '인정하다', meaning: 'Công nhận' },
+          { term: '주다', meaning: 'Cho' },
+          { term: '받다', meaning: 'Nhận' },
+          { term: '놀다', meaning: 'Chơi' },
+          { term: '선택하다', meaning: 'Lựa chọn' },
+          { term: '고르다', meaning: 'Lựa chọn (chọn lọc)' },
+          { term: '준비하다', meaning: 'Chuẩn bị' },
+          { term: '사진 찍다', meaning: 'Chụp ảnh' },
+          { term: '타다', meaning: 'Đi (phương tiện)' },
+          { term: '웃다', meaning: 'Cười' }
+        ]
+      },
+      'lesson-3': {
+        id: 'lesson-3',
+        label: 'Bài 3: Động từ 3',
+        title: 'Từ vựng Tiếng Hàn',
+        brand: 'KOR Buddy',
+        prompt: 'Chọn nghĩa đúng',
+        mascot: '다',
+        cardLabel: 'Từ mới',
+        questionCount: 10,
+        initialProgress: { xp: 0, maxXp: 280, streak: 1 },
+        rewards: {
+          correctXp: 20,
+          completionXp: 80,
+          streakBonus: 1,
+          title: 'Tuyệt vời!',
+          message: 'Bạn đã hoàn thành Bài 3 và nhận thêm XP.'
+        },
+        vocabulary: [
+          { term: '좋아하다', meaning: 'Thích' },
+          { term: '싫어하다', meaning: 'Ghét' },
+          { term: '화나다', meaning: 'Tức giận' },
+          { term: '빨래하다', meaning: 'Giặt quần áo' },
+          { term: '말리다', meaning: 'Phơi khô' },
+          { term: '씻다', meaning: 'Rửa' },
+          { term: '닦다', meaning: 'Lau' },
+          { term: '세수하다', meaning: 'Rửa mặt' },
+          { term: '샤워하다', meaning: 'Tắm' },
+          { term: '교류하다', meaning: 'Giao lưu' }
+        ]
+      },
+      'lesson-4': {
+        id: 'lesson-4',
+        label: 'Bài 4: Tính từ 1',
+        title: 'Từ vựng Tiếng Hàn',
+        brand: 'KOR Buddy',
+        prompt: 'Chọn nghĩa đúng',
+        mascot: '라',
+        cardLabel: 'Từ mới',
+        questionCount: 10,
+        initialProgress: { xp: 0, maxXp: 280, streak: 1 },
+        rewards: {
+          correctXp: 20,
+          completionXp: 80,
+          streakBonus: 1,
+          title: 'Xuất sắc!',
+          message: 'Bạn đã hoàn thành Bài 4 và nhận thêm XP.'
+        },
+        vocabulary: [
+          { term: '춥다', meaning: 'Lạnh' },
+          { term: '덥다', meaning: 'Nóng' },
+          { term: '습하다', meaning: 'Ẩm' },
+          { term: '건조하다', meaning: 'Khô' },
+          { term: '예쁘다', meaning: 'Đẹp' },
+          { term: '못 생기다', meaning: 'Xấu' },
+          { term: '잘 생기다', meaning: 'Đẹp trai' },
+          { term: '맛이 있다', meaning: 'Ngon' },
+          { term: '맛이 없다', meaning: 'Không ngon' },
+          { term: '좋다', meaning: 'Tốt' }
+        ]
+      },
+      'lesson-5': {
+        id: 'lesson-5',
+        label: 'Bài 5: Tính từ 2',
+        title: 'Từ vựng Tiếng Hàn',
+        brand: 'KOR Buddy',
+        prompt: 'Chọn nghĩa đúng',
+        mascot: '마',
+        cardLabel: 'Từ mới',
+        questionCount: 10,
+        initialProgress: { xp: 0, maxXp: 280, streak: 1 },
+        rewards: {
+          correctXp: 20,
+          completionXp: 80,
+          streakBonus: 1,
+          title: 'Chúc mừng!',
+          message: 'Bạn đã hoàn thành Bài 5 và nhận thêm XP.'
+        },
+        vocabulary: [
+          { term: '젊다', meaning: 'Trẻ' },
+          { term: '낡다', meaning: 'Cũ, mòn' },
+          { term: '조용하다', meaning: 'Yên tĩnh' },
+          { term: '시끄럽다', meaning: 'Ồn ào' },
+          { term: '많다', meaning: 'Nhiều' },
+          { term: '적다', meaning: 'Ít' },
+          { term: '거의 없다', meaning: 'Hầu như không có' },
+          { term: '맞다', meaning: 'Đúng' },
+          { term: '틀리다', meaning: 'Sai' },
+          { term: '쉽다', meaning: 'Dễ' }
+        ]
+      }
+    };
+
+    const DEFAULT_PROGRESS = { xp: 0, maxXp: 280, streak: 1 };
+
+    const elements = {
+      lessonLabel: document.getElementById('lessonLabel'),
+      lessonBrand: document.getElementById('lessonBrand'),
+      lessonPrompt: document.getElementById('lessonPrompt'),
+      lessonMascot: document.getElementById('lessonMascot'),
+      lessonSelect: document.getElementById('lessonSelect'),
+      cardLabel: document.getElementById('cardLabel'),
+      term: document.getElementById('term'),
+      answers: document.getElementById('answers'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      xpBar: document.getElementById('xpBar'),
+      xpText: document.getElementById('xpText'),
+      comboText: document.getElementById('comboText'),
+      progressText: document.getElementById('progressText'),
+      streakText: document.getElementById('streakText'),
+      rewardPopup: document.getElementById('rewardPopup'),
+      restartBtn: document.getElementById('restartBtn'),
+      vocabCard: document.getElementById('vocabCard'),
+      confetti: document.querySelector('.confetti'),
+      rewardTitle: document.getElementById('rewardTitle'),
+      rewardMessage: document.getElementById('rewardMessage'),
+      finalScore: document.getElementById('finalScore'),
+      rewardXp: document.getElementById('rewardXp'),
+      rewardStreak: document.getElementById('rewardStreak')
+    };
+
+    const state = {
+      lesson: null,
+      index: 0,
+      selected: null,
+      currentCorrect: false,
+      combo: 1,
+      correctCount: 0,
+      wrongCount: 0,
+      xp: DEFAULT_PROGRESS.xp,
+      maxXp: DEFAULT_PROGRESS.maxXp,
+      streak: DEFAULT_PROGRESS.streak
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function buildChoices(vocabulary, correctMeaning, seed) {
+      const distractors = vocabulary
+        .map((item) => item.meaning)
+        .filter((meaning, index, meanings) => meaning !== correctMeaning && meanings.indexOf(meaning) === index);
+      const split = seed % Math.max(1, distractors.length);
+      const rotated = distractors.slice(split).concat(distractors.slice(0, split));
+      const choices = [correctMeaning, ...rotated.slice(0, 3)];
+
+      while (choices.length < 4) {
+        choices.push(`Đáp án ${choices.length + 1}`);
+      }
+
+      const correctChoice = choices.shift();
+      choices.splice(seed % 4, 0, correctChoice);
+      return choices;
+    }
+
+    function normalizeLesson(lesson) {
+      const cards = Array.from({ length: lesson.questionCount || 10 }, (_, index) => {
+        const item = lesson.vocabulary[index % lesson.vocabulary.length];
+        return {
+          term: item.term,
+          correct: item.meaning,
+          choices: buildChoices(lesson.vocabulary, item.meaning, index)
+        };
+      });
+      return { ...lesson, cards };
+    }
+
+    function updateXpDisplay() {
+      elements.xpText.textContent = `${state.xp} / ${state.maxXp} XP`;
+      elements.xpBar.style.width = `${Math.min(100, (state.xp / state.maxXp) * 100)}%`;
+    }
+
+    function setProgress(progress) {
+      state.xp = progress?.xp ?? DEFAULT_PROGRESS.xp;
+      state.maxXp = progress?.maxXp ?? DEFAULT_PROGRESS.maxXp;
+      state.streak = progress?.streak ?? DEFAULT_PROGRESS.streak;
+      elements.streakText.textContent = state.streak;
+      updateXpDisplay();
+    }
+
+    function setupLessonSelect(activeId) {
+      elements.lessonSelect.innerHTML = '';
+      KOR_LESSON_MANIFEST.forEach((lesson) => {
+        const option = document.createElement('option');
+        option.value = lesson.id;
+        option.textContent = lesson.label;
+        option.selected = lesson.id === activeId;
+        elements.lessonSelect.appendChild(option);
+      });
+    }
+
+    function validateLesson(lesson) {
+      if (!lesson || !Array.isArray(lesson.cards) || lesson.cards.length === 0) {
+        throw new Error('Lesson data must include a non-empty cards array.');
+      }
+    }
+
+    function applyLessonCopy() {
+      const lesson = state.lesson;
+      elements.lessonLabel.textContent = lesson.label || lesson.title || 'Bài học';
+      elements.lessonBrand.textContent = lesson.brand || 'KOR Buddy';
+      elements.lessonPrompt.textContent = lesson.prompt || 'Chọn nghĩa đúng';
+      elements.lessonMascot.textContent = lesson.mascot || '한';
+      elements.cardLabel.textContent = lesson.cardLabel || 'Từ vựng';
+    }
+
+    function hideFeedback() {
+      elements.feedbackBox.className = 'feedback';
+      elements.feedbackBox.innerHTML = '';
+    }
+
+    function showFeedback(isCorrect, selectedAnswer, correctAnswer) {
+      elements.feedbackBox.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+      elements.feedbackBox.innerHTML = `
+        <div class="feedback-row">
+          <span class="feedback-icon" aria-hidden="true"></span>
+          <div>
+            <p class="feedback-title">${isCorrect ? 'Chính xác!' : 'Chưa đúng'}</p>
+            <p class="feedback-detail">Đáp án đúng: ${escapeHtml(correctAnswer)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetLessonState() {
+      state.index = 0;
+      state.selected = null;
+      state.currentCorrect = false;
+      state.combo = 1;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      elements.comboText.textContent = 'Combo x1';
+      hideFeedback();
+      elements.rewardPopup.classList.remove('show');
+    }
+
+    function renderCurrentCard() {
+      state.selected = null;
+      state.currentCorrect = false;
+      hideFeedback();
+
+      const card = state.lesson.cards[state.index];
+      elements.term.textContent = card.term;
+      elements.progressText.textContent = `${state.index + 1} / ${state.lesson.cards.length}`;
+      elements.answers.innerHTML = '';
+
+      card.choices.forEach((choice) => {
+        const button = document.createElement('button');
+        button.className = 'answer-card';
+        button.innerHTML = `<span class="choice-text">${escapeHtml(choice)}</span><span class="marker"></span>`;
+        button.addEventListener('click', () => chooseAnswer(button, choice));
+        elements.answers.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(button, choice) {
+      if (state.selected) return; // Prevent multiple clicks
+
+      state.selected = choice;
+      const currentCard = state.lesson.cards[state.index];
+      const isCorrect = choice === currentCard.correct;
+      state.currentCorrect = isCorrect;
+
+      button.classList.add(isCorrect ? 'correct' : 'wrong');
+
+      if (isCorrect) {
+        button.classList.add('animate-pop');
+      } else {
+        button.classList.add('animate-wiggle');
+        state.combo = 1;
+
+        [...elements.answers.children].forEach((item) => {
+          if (item.querySelector('.choice-text').textContent === currentCard.correct) {
+            item.classList.add('correct');
+          }
+        });
+      }
+
+      [...elements.answers.children].forEach((item) => {
+        item.disabled = true;
+      });
+
+      showFeedback(isCorrect, choice, currentCard.correct);
+      elements.comboText.textContent = `Combo x${state.combo}`;
+
+      // Tự động chuyển câu sau 1.2 giây
+      setTimeout(() => {
+        continueLesson();
+      }, 1200);
+    }
+
+    function addXp(amount) {
+      state.xp = Math.min(state.maxXp, state.xp + amount);
+      updateXpDisplay();
+    }
+
+    function buildConfetti() {
+      const colors = ['#A8E6CF', '#A7D8FF', '#FFD3B6', '#FFF2A6', '#FFAAA5'];
+      elements.confetti.innerHTML = '';
+      for (let i = 0; i < 34; i += 1) {
+        const piece = document.createElement('span');
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${Math.random() * 18}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * .45}s`;
+        elements.confetti.appendChild(piece);
+      }
+    }
+
+    function showReward() {
+      const reward = state.lesson.rewards || {};
+      const completionXp = reward.completionXp ?? 80;
+      const streakBonus = reward.streakBonus ?? 1;
+
+      state.streak += streakBonus;
+      addXp(completionXp);
+      elements.streakText.textContent = state.streak;
+      elements.rewardTitle.textContent = reward.title || 'Tuyệt vời!';
+      elements.rewardMessage.textContent = `Bạn đúng ${state.correctCount}/${state.lesson.cards.length} câu. ${reward.message || 'Bạn đã hoàn thành bài học và nhận thêm XP.'}`;
+      elements.finalScore.textContent = `${state.correctCount}/${state.lesson.cards.length}`;
+      elements.rewardXp.textContent = `+${completionXp}`;
+      elements.rewardStreak.textContent = `+${streakBonus}`;
+
+      buildConfetti();
+      elements.rewardPopup.classList.add('show');
+    }
+
+    function continueLesson() {
+      if (!state.selected) return;
+
+      if (state.currentCorrect) {
+        state.correctCount += 1;
+        state.combo += 1;
+        addXp(state.lesson.rewards?.correctXp ?? 20);
+      } else {
+        state.wrongCount += 1;
+      }
+
+      state.index += 1;
+      elements.vocabCard.classList.add('animate-pop');
+      setTimeout(() => elements.vocabCard.classList.remove('animate-pop'), 360);
+
+      if (state.index >= state.lesson.cards.length) {
+        showReward();
+        return;
+      }
+
+      elements.comboText.textContent = `Combo x${state.combo}`;
+      renderCurrentCard();
+    }
+
+    function startLesson(id, options = {}) {
+      const lesson = normalizeLesson(KOR_LESSONS[id]);
+      validateLesson(lesson);
+
+      state.lesson = lesson;
+      setupLessonSelect(lesson.id);
+      applyLessonCopy();
+      resetLessonState();
+
+      if (options.resetProgress || lesson.resetProgressOnStart) {
+        setProgress(lesson.initialProgress);
+      }
+
+      renderCurrentCard();
+    }
+
+    function getInitialLessonId() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('lesson') || KOR_LESSON_MANIFEST[0].id;
+      return KOR_LESSONS[id] ? id : KOR_LESSON_MANIFEST[0].id;
+    }
+
+    elements.lessonSelect.addEventListener('change', () => {
+      const nextLessonId = elements.lessonSelect.value;
+      window.history.replaceState(null, '', `?lesson=${encodeURIComponent(nextLessonId)}`);
+      startLesson(nextLessonId);
+    });
+
+    elements.restartBtn.addEventListener('click', () => {
+      resetLessonState();
+      renderCurrentCard();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLessonSelect(getInitialLessonId());
+      startLesson(getInitialLessonId(), { resetProgress: true });
+    });
+  </script>
+</body>
+</html>
